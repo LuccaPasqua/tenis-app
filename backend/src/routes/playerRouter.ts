@@ -12,7 +12,7 @@ router.get('/', getAllPlayers);
 router.post('/', upload.single("image"), createPlayer);
 
 // PUT Edit an existing player (multipart/form-data: name?, image?)
-router.put('/:id', upload.single("image"), editPlayer);
+router.patch('/:id', upload.single("image"), editPlayer);
 
 // DELETE Delete an existing player
 router.delete('/:id', deletePlayer);

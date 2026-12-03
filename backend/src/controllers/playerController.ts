@@ -64,6 +64,7 @@ export const createPlayer = async (
 
       return _res.status(201).json(newPlayer);
    } catch (error) {
+      console.error(error);
       return _res.status(500).json({ error: "Failed to create Player"})
    }
 

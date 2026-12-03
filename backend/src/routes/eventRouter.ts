@@ -1,5 +1,5 @@
 import express from "express";
-import { getAllEvents, getAllPlayersFromEvent, createEvent, addPlayerToEvent, updateEvent, deleteEvent} from "../controllers/eventController";
+import { getAllEvents, getAllPlayersFromEvent, createEvent, addPlayerToEvent, removePlayerFromEvent, updateEvent, deleteEvent} from "../controllers/eventController";
 
 const router = express.Router();
 
@@ -17,7 +17,10 @@ router.post('/', createEvent)
 // POST Add player to an event
 router.post('/:id/add-player', addPlayerToEvent)
 
-// PUT Edit an existing event
+// DELETE Remove player from an event
+router.delete('/:id/players/:player_id', removePlayerFromEvent)
+
+// PATCH Edit an existing event
 router.patch('/:id', updateEvent)
 
 
