@@ -12,7 +12,9 @@ export const getAllEvents = async(
             "name",
             "date",
             "created_at"
-         ).all()
+         )
+         .include("eventPlayers", (ep) => ep.select("player_id"))
+         .all()
 
       return _res.status(200).json(events);
 
@@ -64,8 +66,11 @@ export const createEvent = async(
          return _res.status(400).json({error: "Failed to create event. Event name must be at least 3 characters"})
       }
 
-      if(!date  || Number.isNaN(parsedDate.getTime()) || parsedDate < new Date){
-         return _res.status(400).json({error: "Failed to create event. Date must be in the future."})
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if(!date  || Number.isNaN(parsedDate.getTime()) || parsedDate < today){
+         return _res.status(400).json({error: "Failed to create event. Date cannot be in the past."})
       }
 
       const newEvent = await db.orm.public.Event.create({
@@ -129,6 +134,36 @@ export const addPlayerToEvent = async(
       return _res.status(201).json(newEventPlayer);
    } catch (error) {
       return _res.status(500).json({error: "Failed to add player to an event"});
+   }
+}
+
+export const removePlayerFromEvent = async(
+   _req: Request,
+   _res: Response
+) => {
+   try {
+      const eventId = Number(_req.params.id);
+      const playerId = Number(_req.params.player_id);
+
+      if(Number.isNaN(eventId) || Number.isNaN(playerId)){
+         return _res.status(400).json({error: "Invalid event or player ID"});
+      }
+
+      const existedEventPlayer = await db.orm.public.EventPlayer
+         .where({event_id: eventId, player_id: playerId}).first();
+
+      if(!existedEventPlayer){
+         return _res.status(404).json({error: "This player is not in this event"});
+      }
+
+      await db.orm.public.EventPlayer
+         .where({event_id: eventId, player_id: playerId})
+         .deleteAll();
+
+      return _res.status(204).send();
+   } catch (error) {
+      console.error(error);
+      return _res.status(500).json({error: "Failed to remove player from event"});
    }
 }
 

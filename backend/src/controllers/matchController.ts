@@ -29,21 +29,22 @@ async function applyMatchResult(
          .update({ losses: Math.max(0, loser.losses + delta) });
    }
 }
-// import { orm } from "@prisma/orm-postgres/orm-client";
-
 
 export const getAllMatches = async(
    _req: Request,
    _res: Response
 ) => {
    try {
-      const matches = await db.orm.public.Match.select(
-         "id",
-         "player_a_id",
-         "player_b_id",
-         "date",
-         "winner_id"
-      ).all();
+      const matches = await db.orm.public.Match
+         .select(
+            "id",
+            "player_a_id",
+            "player_b_id",
+            "date",
+            "winner_id"
+         )
+         .include("sets", (sets) => sets.orderBy((s) => s.set_number.asc()))
+         .all();
 
       return _res.status(200).json(matches);
    } catch (error) {

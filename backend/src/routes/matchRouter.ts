@@ -19,7 +19,7 @@ router.get('/:player_id/player', getAllMatchesFromPlayer);
 router.post('/', createMatch);
 
 // PUT Update a match
-router.put('/:id', updateMatch);
+router.patch('/:id', updateMatch);
 
 // DELETE Delete a specific match
 router.delete('/:id', deleteMatch);
